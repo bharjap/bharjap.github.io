@@ -1,0 +1,516 @@
+<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/assets/styles-dA-eiZp3.css" data-precedence="default"/><title>Small tools — Harjap Singh Bhatti</title><meta name="author" content="Harjap Singh Bhatti"/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary_large_image"/><meta name="description" content="Three small tools for tasks, notes and routines. Try them and read the code."/><meta property="og:title" content="Small tools — Harjap Singh Bhatti"/><meta property="og:description" content="Three small tools for tasks, notes and routines. Try them and read the code."/><link rel="modulepreload" href="/assets/index-BQ4Rr9j-.js"/><link rel="modulepreload" href="/assets/tools-Cb9KqsUG.js"/><link rel="modulepreload" href="/assets/Footer-CiyxJdiz.js"/><link rel="icon" href="/favicon.svg" type="image/svg+xml"/><link rel="canonical" href="https://bharjap.github.io/tools/"/><meta property="og:url" content="https://bharjap.github.io/tools/"/><meta property="og:image" content="https://bharjap.github.io/preview.jpg"/></head><body><!--$--><div id="top" class="tools-page"><header class="paper-glass fixed inset-x-0 top-0 z-50"><div data-glass="live" class="mx-auto flex max-w-[1400px] items-center justify-between px-6 py-3 md:px-10"><div class="id-holder"><button type="button" class="id-logo" aria-expanded="false" aria-controls="id-card" aria-label="Contact Harjap Singh Bhatti"><span class="font-display text-xl font-semibold tracking-tight text-ink" aria-hidden="true">HB</span></button><div id="id-card" class="id-card" role="group" aria-label="Contact card" inert=""><div class="id-face"><div class="id-top"><span class="font-display text-xl font-semibold tracking-tight text-ink" aria-hidden="true">HB</span><span>Say hello</span></div><div class="id-body"><span class="id-photo" aria-hidden="true"></span><div><p class="id-name">Harjap Singh Bhatti</p><p class="id-role">Business analytics · MAHE</p></div></div><div class="id-mail"><a href="mailto:bharjapsinghbhatti@gmail.com">bharjapsinghbhatti<wbr/>@<!-- -->gmail.com</a><button type="button">Copy</button></div><span class="sr-only" role="status"></span></div></div></div><a href="/" class="tools-back">← Back to portfolio</a></div></header><main id="tools" class="px-6 md:px-10"><div class="mx-auto max-w-[1400px]"><div class="tools-lead"><p class="font-sans text-xs tracking-[0.3em] text-copper uppercase"><span lang="ja">道具</span>　 Side project</p><h1>Small tools.</h1><p>Three simple tools for tasks, notes and routines. Try them here, then read the code behind each one.</p></div><section class="tool" aria-labelledby="tasks"><div class="tool-about"><span class="cert-seal" lang="ja" aria-hidden="true">今</span><h2 id="tasks">Today list</h2><p>Add a task, tick it off, clear what’s done.</p><h3>Why I made it</h3><p>I wanted one plain list for the day, with no account and nothing to set up.</p></div><iframe title="Today list, working version" srcDoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width&quot;&gt;
+&lt;title&gt;Today list&lt;/title&gt;
+&lt;style&gt;
+  * { box-sizing: border-box; margin: 0; }
+  body { padding: 22px; font: 16px/1.45 system-ui, sans-serif; color: #2b211b; background: #fffaf0; }
+  input, textarea, button { font: inherit; color: inherit; }
+  input, textarea { width: 100%; padding: 11px 15px; border: 1px solid #cdb595; border-radius: 14px; background: #fff; }
+  button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 14px; background: #f1e2ca; cursor: pointer; }
+  button.main { background: #96481f; color: #fff; }
+  :focus-visible { outline: 2px solid #96481f; outline-offset: 2px; }
+  form { display: flex; gap: 8px; }
+  ul { margin: 14px 0; padding: 0; list-style: none; }
+  li { border-bottom: 1px solid #ecdcc0; }
+  label { display: flex; gap: 12px; align-items: center; min-height: 46px; cursor: pointer; overflow-wrap: anywhere; }
+  label input { flex: none; width: 20px; height: 20px; accent-color: #96481f; }
+  .done { color: #75685b; text-decoration: line-through; }
+  footer { display: flex; justify-content: space-between; align-items: center; }
+&lt;/style&gt;
+
+&lt;form id=&quot;form&quot;&gt;
+  &lt;input id=&quot;text&quot; aria-label=&quot;New task&quot; placeholder=&quot;Add a task&quot; maxlength=&quot;120&quot; required&gt;
+  &lt;button class=&quot;main&quot;&gt;Add&lt;/button&gt;
+&lt;/form&gt;
+&lt;ul id=&quot;list&quot;&gt;&lt;/ul&gt;
+&lt;footer&gt;&lt;span id=&quot;left&quot; role=&quot;status&quot;&gt;&lt;/span&gt;&lt;button id=&quot;clear&quot;&gt;Clear done&lt;/button&gt;&lt;/footer&gt;
+
+&lt;script&gt;
+  const KEY = &quot;today-list&quot;;
+  const $ = (id) =&gt; document.getElementById(id);
+  // Everything stays in this browser. Nothing is sent anywhere.
+  const load = () =&gt; { try { return JSON.parse(localStorage.getItem(KEY)) } catch { return null } };
+  const save = () =&gt; { try { localStorage.setItem(KEY, JSON.stringify(tasks)) } catch {} };
+  let tasks = load() ?? [
+    { text: &quot;Tick me off&quot;, done: false },
+    { text: &quot;Add a task of your own&quot;, done: false },
+  ];
+
+  function draw() {
+    $(&quot;list&quot;).replaceChildren(...tasks.map((task) =&gt; {
+      const row = document.createElement(&quot;li&quot;);
+      const label = document.createElement(&quot;label&quot;);
+      const box = document.createElement(&quot;input&quot;);
+      const words = document.createElement(&quot;span&quot;);
+      box.type = &quot;checkbox&quot;;
+      box.checked = task.done;
+      box.onchange = () =&gt; {
+        task.done = box.checked;
+        words.className = task.done ? &quot;done&quot; : &quot;&quot;;
+        count();
+      };
+      words.textContent = task.text;
+      words.className = task.done ? &quot;done&quot; : &quot;&quot;;
+      label.append(box, words);
+      row.append(label);
+      return row;
+    }));
+    count();
+  }
+
+  function count() {
+    const open = tasks.filter((task) =&gt; !task.done).length;
+    $(&quot;left&quot;).textContent = open ? `${open} left` : &quot;All done&quot;;
+    save();
+  }
+
+  $(&quot;form&quot;).onsubmit = (event) =&gt; {
+    event.preventDefault();
+    const text = $(&quot;text&quot;).value.trim();
+    if (!text) return;
+    tasks.push({ text, done: false });
+    $(&quot;form&quot;).reset();
+    draw();
+  };
+  $(&quot;clear&quot;).onclick = () =&gt; {
+    tasks = tasks.filter((task) =&gt; !task.done);
+    draw();
+  };
+  draw();
+&lt;/script&gt;
+&lt;/html&gt;
+"></iframe><details class="tool-code"><summary>See the code <span>83<!-- --> lines, one file</span></summary><div><button type="button" aria-label="Copy the code for Today list">Copy</button><pre tabindex="0" aria-label="Code for Today list"><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width&quot;&gt;
+&lt;title&gt;Today list&lt;/title&gt;
+&lt;style&gt;
+  * { box-sizing: border-box; margin: 0; }
+  body { padding: 22px; font: 16px/1.45 system-ui, sans-serif; color: #2b211b; background: #fffaf0; }
+  input, textarea, button { font: inherit; color: inherit; }
+  input, textarea { width: 100%; padding: 11px 15px; border: 1px solid #cdb595; border-radius: 14px; background: #fff; }
+  button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 14px; background: #f1e2ca; cursor: pointer; }
+  button.main { background: #96481f; color: #fff; }
+  :focus-visible { outline: 2px solid #96481f; outline-offset: 2px; }
+  form { display: flex; gap: 8px; }
+  ul { margin: 14px 0; padding: 0; list-style: none; }
+  li { border-bottom: 1px solid #ecdcc0; }
+  label { display: flex; gap: 12px; align-items: center; min-height: 46px; cursor: pointer; overflow-wrap: anywhere; }
+  label input { flex: none; width: 20px; height: 20px; accent-color: #96481f; }
+  .done { color: #75685b; text-decoration: line-through; }
+  footer { display: flex; justify-content: space-between; align-items: center; }
+&lt;/style&gt;
+
+&lt;form id=&quot;form&quot;&gt;
+  &lt;input id=&quot;text&quot; aria-label=&quot;New task&quot; placeholder=&quot;Add a task&quot; maxlength=&quot;120&quot; required&gt;
+  &lt;button class=&quot;main&quot;&gt;Add&lt;/button&gt;
+&lt;/form&gt;
+&lt;ul id=&quot;list&quot;&gt;&lt;/ul&gt;
+&lt;footer&gt;&lt;span id=&quot;left&quot; role=&quot;status&quot;&gt;&lt;/span&gt;&lt;button id=&quot;clear&quot;&gt;Clear done&lt;/button&gt;&lt;/footer&gt;
+
+&lt;script&gt;
+  const KEY = &quot;today-list&quot;;
+  const $ = (id) =&gt; document.getElementById(id);
+  // Everything stays in this browser. Nothing is sent anywhere.
+  const load = () =&gt; { try { return JSON.parse(localStorage.getItem(KEY)) } catch { return null } };
+  const save = () =&gt; { try { localStorage.setItem(KEY, JSON.stringify(tasks)) } catch {} };
+  let tasks = load() ?? [
+    { text: &quot;Tick me off&quot;, done: false },
+    { text: &quot;Add a task of your own&quot;, done: false },
+  ];
+
+  function draw() {
+    $(&quot;list&quot;).replaceChildren(...tasks.map((task) =&gt; {
+      const row = document.createElement(&quot;li&quot;);
+      const label = document.createElement(&quot;label&quot;);
+      const box = document.createElement(&quot;input&quot;);
+      const words = document.createElement(&quot;span&quot;);
+      box.type = &quot;checkbox&quot;;
+      box.checked = task.done;
+      box.onchange = () =&gt; {
+        task.done = box.checked;
+        words.className = task.done ? &quot;done&quot; : &quot;&quot;;
+        count();
+      };
+      words.textContent = task.text;
+      words.className = task.done ? &quot;done&quot; : &quot;&quot;;
+      label.append(box, words);
+      row.append(label);
+      return row;
+    }));
+    count();
+  }
+
+  function count() {
+    const open = tasks.filter((task) =&gt; !task.done).length;
+    $(&quot;left&quot;).textContent = open ? `${open} left` : &quot;All done&quot;;
+    save();
+  }
+
+  $(&quot;form&quot;).onsubmit = (event) =&gt; {
+    event.preventDefault();
+    const text = $(&quot;text&quot;).value.trim();
+    if (!text) return;
+    tasks.push({ text, done: false });
+    $(&quot;form&quot;).reset();
+    draw();
+  };
+  $(&quot;clear&quot;).onclick = () =&gt; {
+    tasks = tasks.filter((task) =&gt; !task.done);
+    draw();
+  };
+  draw();
+&lt;/script&gt;
+&lt;/html&gt;</code></pre><span class="sr-only" role="status"></span></div></details></section><section class="tool" aria-labelledby="notes"><div class="tool-about"><span class="cert-seal" lang="ja" aria-hidden="true">記</span><h2 id="notes">Quick notes</h2><p>Save a short note and find it again by searching.</p><h3>Why I made it</h3><p>I wanted one place for small ideas, so I could find them later.</p></div><iframe title="Quick notes, working version" srcDoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width&quot;&gt;
+&lt;title&gt;Quick notes&lt;/title&gt;
+&lt;style&gt;
+  * { box-sizing: border-box; margin: 0; }
+  body { padding: 22px; font: 16px/1.45 system-ui, sans-serif; color: #2b211b; background: #fffaf0; }
+  input, textarea, button { font: inherit; color: inherit; }
+  input, textarea { width: 100%; padding: 11px 15px; border: 1px solid #cdb595; border-radius: 14px; background: #fff; }
+  button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 14px; background: #f1e2ca; cursor: pointer; }
+  button.main { background: #96481f; color: #fff; }
+  :focus-visible { outline: 2px solid #96481f; outline-offset: 2px; }
+  textarea { display: block; height: 84px; resize: none; }
+  .row { display: flex; gap: 8px; margin: 8px 0 14px; }
+  ul { padding: 0; list-style: none; }
+  li { display: flex; gap: 10px; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #ecdcc0; }
+  li p { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  li button { flex: none; padding: 0 12px; font-size: 14px; }
+&lt;/style&gt;
+
+&lt;textarea id=&quot;text&quot; aria-label=&quot;New note&quot; placeholder=&quot;Write a note&quot; maxlength=&quot;600&quot;&gt;&lt;/textarea&gt;
+&lt;div class=&quot;row&quot;&gt;
+  &lt;input id=&quot;find&quot; type=&quot;search&quot; aria-label=&quot;Search notes&quot; placeholder=&quot;Search notes&quot;&gt;
+  &lt;button id=&quot;add&quot; class=&quot;main&quot;&gt;Save&lt;/button&gt;
+&lt;/div&gt;
+&lt;ul id=&quot;list&quot;&gt;&lt;/ul&gt;
+&lt;p id=&quot;empty&quot; role=&quot;status&quot;&gt;&lt;/p&gt;
+
+&lt;script&gt;
+  const KEY = &quot;quick-notes&quot;;
+  const $ = (id) =&gt; document.getElementById(id);
+  // Everything stays in this browser. Nothing is sent anywhere.
+  const load = () =&gt; { try { return JSON.parse(localStorage.getItem(KEY)) } catch { return null } };
+  const save = () =&gt; { try { localStorage.setItem(KEY, JSON.stringify(notes)) } catch {} };
+  let notes = load() ?? [&quot;Search for the word pine&quot;, &quot;A pine tree keeps its leaves all winter&quot;];
+
+  function draw() {
+    const query = $(&quot;find&quot;).value.trim().toLowerCase();
+    const found = notes.filter((note) =&gt; note.toLowerCase().includes(query));
+    $(&quot;list&quot;).replaceChildren(...found.map((note) =&gt; {
+      const row = document.createElement(&quot;li&quot;);
+      const words = document.createElement(&quot;p&quot;);
+      const remove = document.createElement(&quot;button&quot;);
+      words.textContent = note;
+      remove.textContent = &quot;Delete&quot;;
+      remove.setAttribute(&quot;aria-label&quot;, `Delete note: ${note.slice(0, 40)}`);
+      remove.onclick = () =&gt; {
+        notes.splice(notes.indexOf(note), 1);
+        draw();
+      };
+      row.append(words, remove);
+      return row;
+    }));
+    $(&quot;empty&quot;).textContent = found.length ? &quot;&quot; : query ? &quot;No notes match that.&quot; : &quot;No notes yet.&quot;;
+    save();
+  }
+
+  $(&quot;add&quot;).onclick = () =&gt; {
+    const note = $(&quot;text&quot;).value.trim();
+    if (!note) return $(&quot;text&quot;).focus();
+    notes.unshift(note);
+    $(&quot;text&quot;).value = &quot;&quot;;
+    $(&quot;find&quot;).value = &quot;&quot;;
+    draw();
+  };
+  $(&quot;find&quot;).oninput = draw;
+  draw();
+&lt;/script&gt;
+&lt;/html&gt;
+"></iframe><details class="tool-code"><summary>See the code <span>70<!-- --> lines, one file</span></summary><div><button type="button" aria-label="Copy the code for Quick notes">Copy</button><pre tabindex="0" aria-label="Code for Quick notes"><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width&quot;&gt;
+&lt;title&gt;Quick notes&lt;/title&gt;
+&lt;style&gt;
+  * { box-sizing: border-box; margin: 0; }
+  body { padding: 22px; font: 16px/1.45 system-ui, sans-serif; color: #2b211b; background: #fffaf0; }
+  input, textarea, button { font: inherit; color: inherit; }
+  input, textarea { width: 100%; padding: 11px 15px; border: 1px solid #cdb595; border-radius: 14px; background: #fff; }
+  button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 14px; background: #f1e2ca; cursor: pointer; }
+  button.main { background: #96481f; color: #fff; }
+  :focus-visible { outline: 2px solid #96481f; outline-offset: 2px; }
+  textarea { display: block; height: 84px; resize: none; }
+  .row { display: flex; gap: 8px; margin: 8px 0 14px; }
+  ul { padding: 0; list-style: none; }
+  li { display: flex; gap: 10px; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #ecdcc0; }
+  li p { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  li button { flex: none; padding: 0 12px; font-size: 14px; }
+&lt;/style&gt;
+
+&lt;textarea id=&quot;text&quot; aria-label=&quot;New note&quot; placeholder=&quot;Write a note&quot; maxlength=&quot;600&quot;&gt;&lt;/textarea&gt;
+&lt;div class=&quot;row&quot;&gt;
+  &lt;input id=&quot;find&quot; type=&quot;search&quot; aria-label=&quot;Search notes&quot; placeholder=&quot;Search notes&quot;&gt;
+  &lt;button id=&quot;add&quot; class=&quot;main&quot;&gt;Save&lt;/button&gt;
+&lt;/div&gt;
+&lt;ul id=&quot;list&quot;&gt;&lt;/ul&gt;
+&lt;p id=&quot;empty&quot; role=&quot;status&quot;&gt;&lt;/p&gt;
+
+&lt;script&gt;
+  const KEY = &quot;quick-notes&quot;;
+  const $ = (id) =&gt; document.getElementById(id);
+  // Everything stays in this browser. Nothing is sent anywhere.
+  const load = () =&gt; { try { return JSON.parse(localStorage.getItem(KEY)) } catch { return null } };
+  const save = () =&gt; { try { localStorage.setItem(KEY, JSON.stringify(notes)) } catch {} };
+  let notes = load() ?? [&quot;Search for the word pine&quot;, &quot;A pine tree keeps its leaves all winter&quot;];
+
+  function draw() {
+    const query = $(&quot;find&quot;).value.trim().toLowerCase();
+    const found = notes.filter((note) =&gt; note.toLowerCase().includes(query));
+    $(&quot;list&quot;).replaceChildren(...found.map((note) =&gt; {
+      const row = document.createElement(&quot;li&quot;);
+      const words = document.createElement(&quot;p&quot;);
+      const remove = document.createElement(&quot;button&quot;);
+      words.textContent = note;
+      remove.textContent = &quot;Delete&quot;;
+      remove.setAttribute(&quot;aria-label&quot;, `Delete note: ${note.slice(0, 40)}`);
+      remove.onclick = () =&gt; {
+        notes.splice(notes.indexOf(note), 1);
+        draw();
+      };
+      row.append(words, remove);
+      return row;
+    }));
+    $(&quot;empty&quot;).textContent = found.length ? &quot;&quot; : query ? &quot;No notes match that.&quot; : &quot;No notes yet.&quot;;
+    save();
+  }
+
+  $(&quot;add&quot;).onclick = () =&gt; {
+    const note = $(&quot;text&quot;).value.trim();
+    if (!note) return $(&quot;text&quot;).focus();
+    notes.unshift(note);
+    $(&quot;text&quot;).value = &quot;&quot;;
+    $(&quot;find&quot;).value = &quot;&quot;;
+    draw();
+  };
+  $(&quot;find&quot;).oninput = draw;
+  draw();
+&lt;/script&gt;
+&lt;/html&gt;</code></pre><span class="sr-only" role="status"></span></div></details></section><section class="tool" aria-labelledby="routines"><div class="tool-about"><span class="cert-seal" lang="ja" aria-hidden="true">習</span><h2 id="routines">Routine tracker</h2><p>Tick off routines and see your last seven days at a glance.</p><h3>Why I made it</h3><p>I find a routine easier to keep when I can see the whole week.</p></div><iframe title="Routine tracker, working version" srcDoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width&quot;&gt;
+&lt;title&gt;Routine tracker&lt;/title&gt;
+&lt;style&gt;
+  * { box-sizing: border-box; margin: 0; }
+  body { padding: 18px; font: 16px/1.45 system-ui, sans-serif; color: #2b211b; background: #fffaf0; }
+  input, textarea, button { font: inherit; color: inherit; }
+  input, textarea { width: 100%; padding: 11px 15px; border: 1px solid #cdb595; border-radius: 14px; background: #fff; }
+  button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 14px; background: #f1e2ca; cursor: pointer; }
+  button.main { background: #96481f; color: #fff; }
+  :focus-visible { outline: 2px solid #96481f; outline-offset: 2px; }
+  form { display: flex; gap: 8px; margin-bottom: 14px; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th { padding: 6px 2px; font-size: 13px; font-weight: 500; color: #6b5c4e; }
+  th:first-child { width: 25%; text-align: left; }
+  tbody th { font-size: 15px; color: inherit; overflow-wrap: anywhere; }
+  td { padding: 3px 1px; text-align: center; }
+  td button { width: 100%; max-width: 40px; min-height: 40px; padding: 0; border-radius: 11px; vertical-align: top; }
+  td button[aria-pressed=&quot;true&quot;] { background: #96481f; color: #fff; }
+  .today { color: #96481f; font-weight: 700; }
+  #sum { margin-top: 14px; }
+&lt;/style&gt;
+
+&lt;form id=&quot;form&quot;&gt;
+  &lt;input id=&quot;name&quot; aria-label=&quot;New routine&quot; placeholder=&quot;Add a routine&quot; maxlength=&quot;30&quot; required&gt;
+  &lt;button class=&quot;main&quot;&gt;Add&lt;/button&gt;
+&lt;/form&gt;
+&lt;table&gt;&lt;thead id=&quot;head&quot;&gt;&lt;/thead&gt;&lt;tbody id=&quot;body&quot;&gt;&lt;/tbody&gt;&lt;/table&gt;
+&lt;p id=&quot;sum&quot; role=&quot;status&quot;&gt;&lt;/p&gt;
+
+&lt;script&gt;
+  const KEY = &quot;routine-tracker&quot;;
+  const $ = (id) =&gt; document.getElementById(id);
+  // Everything stays in this browser. Nothing is sent anywhere.
+  const load = () =&gt; { try { return JSON.parse(localStorage.getItem(KEY)) } catch { return null } };
+  const save = () =&gt; { try { localStorage.setItem(KEY, JSON.stringify(routines)) } catch {} };
+  // The last seven days, oldest first. Each tick is saved under its own date.
+  const days = [...Array(7)].map((_, i) =&gt; {
+    const day = new Date();
+    day.setDate(day.getDate() - 6 + i);
+    return day;
+  });
+  const dateOf = (day) =&gt; [day.getFullYear(), day.getMonth() + 1, day.getDate()].join(&quot;-&quot;);
+  const routines = load() ?? [{ name: &quot;Read&quot;, days: [] }, { name: &quot;Walk&quot;, days: [] }];
+
+  function cell(tag, text, className = &quot;&quot;) {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    element.className = className;
+    return element;
+  }
+
+  function draw() {
+    const top = document.createElement(&quot;tr&quot;);
+    top.append(cell(&quot;th&quot;, &quot;&quot;), ...days.map((day, i) =&gt;
+      cell(&quot;th&quot;, day.toLocaleDateString(&quot;en&quot;, { weekday: &quot;short&quot; }).slice(0, 2), i === 6 ? &quot;today&quot; : &quot;&quot;)));
+    $(&quot;head&quot;).replaceChildren(top);
+
+    $(&quot;body&quot;).replaceChildren(...routines.map((routine) =&gt; {
+      const row = document.createElement(&quot;tr&quot;);
+      row.append(cell(&quot;th&quot;, routine.name), ...days.map((day) =&gt; {
+        const date = dateOf(day);
+        const box = cell(&quot;td&quot;, &quot;&quot;);
+        const tick = document.createElement(&quot;button&quot;);
+        const show = () =&gt; {
+          const done = routine.days.includes(date);
+          tick.textContent = done ? &quot;✓&quot; : &quot;&quot;;
+          tick.setAttribute(&quot;aria-pressed&quot;, done);
+        };
+        tick.setAttribute(&quot;aria-label&quot;, `${routine.name}, ${day.toLocaleDateString(&quot;en&quot;, { weekday: &quot;long&quot; })}`);
+        tick.onclick = () =&gt; {
+          routine.days = routine.days.includes(date)
+            ? routine.days.filter((saved) =&gt; saved !== date)
+            : [...routine.days, date];
+          show();
+          total();
+        };
+        show();
+        box.append(tick);
+        return box;
+      }));
+      return row;
+    }));
+    total();
+  }
+
+  function total() {
+    const week = days.map(dateOf);
+    const done = routines.flatMap((routine) =&gt; routine.days).filter((date) =&gt; week.includes(date)).length;
+    $(&quot;sum&quot;).textContent = `${done} of ${routines.length * 7} done in the last 7 days`;
+    save();
+  }
+
+  $(&quot;form&quot;).onsubmit = (event) =&gt; {
+    event.preventDefault();
+    const name = $(&quot;name&quot;).value.trim();
+    if (!name) return;
+    routines.push({ name, days: [] });
+    $(&quot;form&quot;).reset();
+    draw();
+  };
+  draw();
+&lt;/script&gt;
+&lt;/html&gt;
+"></iframe><details class="tool-code"><summary>See the code <span>106<!-- --> lines, one file</span></summary><div><button type="button" aria-label="Copy the code for Routine tracker">Copy</button><pre tabindex="0" aria-label="Code for Routine tracker"><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width&quot;&gt;
+&lt;title&gt;Routine tracker&lt;/title&gt;
+&lt;style&gt;
+  * { box-sizing: border-box; margin: 0; }
+  body { padding: 18px; font: 16px/1.45 system-ui, sans-serif; color: #2b211b; background: #fffaf0; }
+  input, textarea, button { font: inherit; color: inherit; }
+  input, textarea { width: 100%; padding: 11px 15px; border: 1px solid #cdb595; border-radius: 14px; background: #fff; }
+  button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 14px; background: #f1e2ca; cursor: pointer; }
+  button.main { background: #96481f; color: #fff; }
+  :focus-visible { outline: 2px solid #96481f; outline-offset: 2px; }
+  form { display: flex; gap: 8px; margin-bottom: 14px; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th { padding: 6px 2px; font-size: 13px; font-weight: 500; color: #6b5c4e; }
+  th:first-child { width: 25%; text-align: left; }
+  tbody th { font-size: 15px; color: inherit; overflow-wrap: anywhere; }
+  td { padding: 3px 1px; text-align: center; }
+  td button { width: 100%; max-width: 40px; min-height: 40px; padding: 0; border-radius: 11px; vertical-align: top; }
+  td button[aria-pressed=&quot;true&quot;] { background: #96481f; color: #fff; }
+  .today { color: #96481f; font-weight: 700; }
+  #sum { margin-top: 14px; }
+&lt;/style&gt;
+
+&lt;form id=&quot;form&quot;&gt;
+  &lt;input id=&quot;name&quot; aria-label=&quot;New routine&quot; placeholder=&quot;Add a routine&quot; maxlength=&quot;30&quot; required&gt;
+  &lt;button class=&quot;main&quot;&gt;Add&lt;/button&gt;
+&lt;/form&gt;
+&lt;table&gt;&lt;thead id=&quot;head&quot;&gt;&lt;/thead&gt;&lt;tbody id=&quot;body&quot;&gt;&lt;/tbody&gt;&lt;/table&gt;
+&lt;p id=&quot;sum&quot; role=&quot;status&quot;&gt;&lt;/p&gt;
+
+&lt;script&gt;
+  const KEY = &quot;routine-tracker&quot;;
+  const $ = (id) =&gt; document.getElementById(id);
+  // Everything stays in this browser. Nothing is sent anywhere.
+  const load = () =&gt; { try { return JSON.parse(localStorage.getItem(KEY)) } catch { return null } };
+  const save = () =&gt; { try { localStorage.setItem(KEY, JSON.stringify(routines)) } catch {} };
+  // The last seven days, oldest first. Each tick is saved under its own date.
+  const days = [...Array(7)].map((_, i) =&gt; {
+    const day = new Date();
+    day.setDate(day.getDate() - 6 + i);
+    return day;
+  });
+  const dateOf = (day) =&gt; [day.getFullYear(), day.getMonth() + 1, day.getDate()].join(&quot;-&quot;);
+  const routines = load() ?? [{ name: &quot;Read&quot;, days: [] }, { name: &quot;Walk&quot;, days: [] }];
+
+  function cell(tag, text, className = &quot;&quot;) {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    element.className = className;
+    return element;
+  }
+
+  function draw() {
+    const top = document.createElement(&quot;tr&quot;);
+    top.append(cell(&quot;th&quot;, &quot;&quot;), ...days.map((day, i) =&gt;
+      cell(&quot;th&quot;, day.toLocaleDateString(&quot;en&quot;, { weekday: &quot;short&quot; }).slice(0, 2), i === 6 ? &quot;today&quot; : &quot;&quot;)));
+    $(&quot;head&quot;).replaceChildren(top);
+
+    $(&quot;body&quot;).replaceChildren(...routines.map((routine) =&gt; {
+      const row = document.createElement(&quot;tr&quot;);
+      row.append(cell(&quot;th&quot;, routine.name), ...days.map((day) =&gt; {
+        const date = dateOf(day);
+        const box = cell(&quot;td&quot;, &quot;&quot;);
+        const tick = document.createElement(&quot;button&quot;);
+        const show = () =&gt; {
+          const done = routine.days.includes(date);
+          tick.textContent = done ? &quot;✓&quot; : &quot;&quot;;
+          tick.setAttribute(&quot;aria-pressed&quot;, done);
+        };
+        tick.setAttribute(&quot;aria-label&quot;, `${routine.name}, ${day.toLocaleDateString(&quot;en&quot;, { weekday: &quot;long&quot; })}`);
+        tick.onclick = () =&gt; {
+          routine.days = routine.days.includes(date)
+            ? routine.days.filter((saved) =&gt; saved !== date)
+            : [...routine.days, date];
+          show();
+          total();
+        };
+        show();
+        box.append(tick);
+        return box;
+      }));
+      return row;
+    }));
+    total();
+  }
+
+  function total() {
+    const week = days.map(dateOf);
+    const done = routines.flatMap((routine) =&gt; routine.days).filter((date) =&gt; week.includes(date)).length;
+    $(&quot;sum&quot;).textContent = `${done} of ${routines.length * 7} done in the last 7 days`;
+    save();
+  }
+
+  $(&quot;form&quot;).onsubmit = (event) =&gt; {
+    event.preventDefault();
+    const name = $(&quot;name&quot;).value.trim();
+    if (!name) return;
+    routines.push({ name, days: [] });
+    $(&quot;form&quot;).reset();
+    draw();
+  };
+  draw();
+&lt;/script&gt;
+&lt;/html&gt;</code></pre><span class="sr-only" role="status"></span></div></details></section><p class="tools-note">What you type is saved only in your own browser. I can’t see it.</p></div></main><footer class="relative bg-ink px-6 py-16 text-paper md:px-10"><div class="mx-auto flex max-w-[1400px] flex-col gap-10 md:flex-row md:items-end md:justify-between"><div><span class="font-display text-xl font-semibold tracking-tight text-paper" aria-hidden="true">HB</span><p class="mt-6 max-w-sm font-sans text-base leading-relaxed text-paper/70">Still figuring plenty of this out — thanks for reading this far.</p><a href="mailto:bharjapsinghbhatti@gmail.com" class="link-underline mt-4 inline-block font-sans text-sm text-paper">bharjapsinghbhatti@gmail.com</a></div><a href="#top" class="link-underline font-sans text-sm tracking-[0.12em] text-paper/80 uppercase">Back to top</a></div><p class="mx-auto mt-16 max-w-[1400px] font-sans text-xs tracking-[0.15em] text-paper/65 uppercase">Harjap Singh Bhatti — Portfolio</p><p class="art-credit mx-auto mt-3 max-w-[1400px] font-sans text-paper">Artwork: the pines are from “Pine Trees” by Hasegawa Tōhaku, 16th century, Tokyo National Museum. They were recolored and arranged into a new scene digitally.</p></footer></div><script>(function(a,f){let l;try{l=JSON.parse(sessionStorage.getItem(a)||"{}")}catch{return}const n=l?.[f||history.state?.__TSR_key];let c=!1;for(const t in n){const e=n[t],o=e?.scrollX,s=e?.scrollY;if(Number.isFinite(o)&&Number.isFinite(s)){if(t==="window")scrollTo(o,s),c=!0;else if(t)try{const r=document.querySelector(t);r&&(r.scrollLeft=o,r.scrollTop=s)}catch{}}}if(c)return;const i=location.hash.slice(1);if(i){const t=history.state?.__hashScrollIntoViewOptions??!0;if(t){const e=document.getElementById(i);e&&e.scrollIntoView(t)}return}scrollTo(0,0)})("tsr-scroll-restoration-v1_3");document.currentScript.remove()</script><!--/$--><script data-tsr-stream-part="">(self.$R=self.$R||{})["tsr"]=[];self.$_TSR={h(){this.hydrated=!0,this.c()},e(){this.streamEnded=!0,this.c()},c(){this.hydrated&&this.streamEnded&&(delete self.$_TSR,delete self.$R.tsr)},p(e){this.initialized?e():this.buffer.push(e)},buffer:[]};$_TSR.router=($R=>$R[0]={manifest:$R[1]={routes:$R[2]={__root__:$R[3]={preloads:$R[4]=["/assets/index-BQ4Rr9j-.js"],scripts:$R[5]=[$R[6]={attrs:$R[7]={type:"module",async:!0,src:"/assets/index-BQ4Rr9j-.js"}}]},"/tools":$R[8]={preloads:$R[9]=["/assets/tools-Cb9KqsUG.js","/assets/Footer-CiyxJdiz.js"]}}},matches:$R[10]=[$R[11]={i:"__root__#",u:1798876920716,s:"success",ssr:!0},$R[12]={i:"#tools#tools",u:1798876920716,s:"success",ssr:!0}]})($R["tsr"]);$_TSR.e();{let s=document.currentScript,p;while((p=s.previousElementSibling)&&p.hasAttribute('data-tsr-stream-part'))p.remove();s.remove()}</script><script type="module" async="" src="/assets/index-BQ4Rr9j-.js"></script><script>document.currentScript.remove();/*$tsr-stream-boundary*/</script></body></html>
